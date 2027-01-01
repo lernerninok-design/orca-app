@@ -12,7 +12,14 @@ type View = 'all' | 'active' | 'completed'
 type FormMode = { kind: 'create' } | { kind: 'edit'; task: Task } | null
 type LoadState = 'loading' | 'ready' | 'error'
 const viewLabels: Record<View, string> = { all: 'Все задачи', active: 'Активные', completed: 'Выполненные' }
-const viewIcons: Record<View, string> = { all: '▦', active: '○', completed: '✓' }
+
+function MenuIcon({ kind }: { kind: 'list' | 'projects' | 'goals' }) {
+  return <svg className="tasks-sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {kind === 'list' && <><path d="M9 6h11M9 12h11M9 18h11" /><circle cx="4.5" cy="6" r="1" /><circle cx="4.5" cy="12" r="1" /><circle cx="4.5" cy="18" r="1" /></>}
+    {kind === 'projects' && <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" />}
+    {kind === 'goals' && <><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="4" /><circle cx="12" cy="12" r="1" /></>}
+  </svg>
+}
 
 function sortNewest(tasks: Task[]) {
   return [...tasks].sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id))
@@ -177,8 +184,8 @@ export default function TasksPage() {
     }
   }
 
-  const navigation = (className: string) => <nav className={className} aria-label="Разделы задач">
-    {(['all', 'active', 'completed'] as const).map(item => <button key={item} type="button" aria-label={viewLabels[item]} aria-current={view === item ? 'page' : undefined} className={view === item ? 'is-current' : ''} onClick={() => { setView(item); setMobileMenuOpen(false) }}><span className="nav-icon" aria-hidden="true">{viewIcons[item]}</span><span className="nav-label">{viewLabels[item]}</span></button>)}
+  const navigation = () => <nav className="tasks-filters" aria-label="Фильтр задач">
+    {(['all', 'active', 'completed'] as const).map(item => <button key={item} type="button" aria-label={viewLabels[item]} aria-current={view === item ? 'page' : undefined} className={view === item ? 'is-current' : ''} onClick={() => setView(item)}>{viewLabels[item]}</button>)}
   </nav>
   const headerTools = (mobile: boolean) => <div className="tasks-header-tools">
     <button type="button" className={`tasks-icon-button ${searchOpen ? 'is-current' : ''}`} aria-label="Поиск задач" aria-controls="task-search" aria-expanded={searchOpen} title="Поиск задач" onClick={event => toggleSearch(event.currentTarget)}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5" /><path d="m16 16 5 5" /></svg></button>
@@ -199,14 +206,22 @@ export default function TasksPage() {
 
   return <div className={`tasks-shell ${sidebarCollapsed ? 'tasks-shell--collapsed' : ''}`}>
     {mobileMenuOpen && <button type="button" className="tasks-menu-backdrop" aria-label="Закрыть меню" onClick={() => { setMobileMenuOpen(false); mobileMenuTriggerRef.current?.focus() }} />}
-    <aside id="tasks-sidebar" className={`tasks-sidebar ${mobileMenuOpen ? 'tasks-sidebar--open' : ''}`}><div className="tasks-sidebar__header"><Brand />{headerTools(false)}</div><div className="tasks-sidebar__nav-title">РАЗДЕЛЫ</div>{navigation('tasks-sidebar__nav')}<div className="tasks-sidebar__profile"><span className="profile-avatar">{user?.email?.slice(0, 1).toUpperCase() ?? '?'}</span><div><strong>{user?.email}</strong><button type="button" onClick={() => void signOut()} disabled={busy === 'signout'}>{busy === 'signout' ? 'Выходим…' : 'Выйти'}</button></div></div></aside>
+    <aside id="tasks-sidebar" className={`tasks-sidebar ${mobileMenuOpen ? 'tasks-sidebar--open' : ''}`}>
+      <div className="tasks-sidebar__header"><Brand />{headerTools(false)}</div>
+      <nav className="tasks-sidebar__nav" aria-label="Меню">
+        <button type="button" aria-label="Все задачи" aria-current={view === 'all' ? 'page' : undefined} className={view === 'all' ? 'is-current' : ''} onClick={() => { setView('all'); setMobileMenuOpen(false) }}><MenuIcon kind="list" /><span className="nav-label">Все задачи</span></button>
+        <span className="tasks-sidebar__item"><MenuIcon kind="projects" /><span className="nav-label">Проекты</span></span>
+        <span className="tasks-sidebar__item"><MenuIcon kind="goals" /><span className="nav-label">Цели</span></span>
+      </nav>
+      <div className="tasks-sidebar__profile"><span className="profile-avatar">{user?.email?.slice(0, 1).toUpperCase() ?? '?'}</span><div><strong>{user?.email}</strong><button type="button" onClick={() => void signOut()} disabled={busy === 'signout'}>{busy === 'signout' ? 'Выходим…' : 'Выйти'}</button></div></div>
+    </aside>
     <div className="tasks-body">
       <header className="tasks-mobile-header"><Brand compact />{headerTools(true)}</header>
       <main className="tasks-main">
         {searchOpen && <div id="task-search" className="task-search"><label htmlFor="task-search-input">Поиск задач</label><div className="task-search__row"><input ref={searchInputRef} id="task-search-input" type="search" value={searchQuery} onChange={event => setSearchQuery(event.target.value)} onKeyDown={event => { if (event.key === 'Escape') closeSearch() }} placeholder="Название или описание" /><button type="button" onClick={closeSearch} aria-label="Закрыть поиск">Закрыть</button></div></div>}
         <p className="tasks-breadcrumb">ЗАДАЧИ&nbsp; / &nbsp;ЛИЧНОЕ</p>
         <div className="tasks-heading"><div><h1>Мои задачи</h1><p>От общего списка — к следующему действию.</p></div><button className="new-task" type="button" onClick={() => setFormMode({ kind: 'create' })} disabled={loadState !== 'ready' || Boolean(busy)}>+ &nbsp;Новая задача</button></div>
-        {navigation('tasks-filters')}
+        {navigation()}
         {message && <div className={`task-notice ${messageIsError ? 'task-notice--error' : ''}`} role={messageIsError ? 'alert' : 'status'}>{message}</div>}
         {query && loadState === 'ready' && <p className="task-search__count" role="status">Найдено задач: {matchingTasks.length}</p>}
         {loadState === 'loading' ? <div className="task-state" role="status">Загружаем задачи…</div> : loadState === 'error' ? <div className="task-state task-state--error" role="alert"><strong>Не удалось загрузить задачи.</strong><p>Проверьте подключение и попробуйте ещё раз.</p><button type="button" onClick={() => void load()}>Повторить</button></div> : query && matchingTasks.length === 0 ? <div className="task-state" role="status">По запросу ничего не найдено.</div> : <div className="task-sections">{view !== 'completed' && section('active', active)}{view !== 'active' && section('completed', completed)}</div>}
