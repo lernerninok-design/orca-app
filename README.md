@@ -1,0 +1,32 @@
+# Orca MVP application
+
+Local React + Vite + TypeScript application. This folder is separate from the AI agent infrastructure in `build/core`, `build/skills`, `build/knowledge`, and `build/memory`.
+
+## Structure
+
+- `index.html` — browser entry document.
+- `src/main.tsx` — React browser entry point.
+- `src/app/` — application composition and route declarations.
+- `src/pages/` — fallback page for unknown routes.
+- `src/shared/` — shared route paths, branding, and browser-safe Supabase client.
+- `src/features/auth/` — registration, confirmation, sign-in, sign-out, password recovery, and task route guard.
+- `src/features/tasks/` — task view, dialogs, and Supabase task requests.
+- `db/migrations/` — approved Stage 3 PostgreSQL task schema and RLS policies.
+- `supabase/migrations/` — byte-identical deployed migration, named with Supabase's recorded version.
+- `db/tests/` — local SQL isolation checks; see `db/README.md`.
+- `public/` — static assets if needed later.
+
+## Local commands
+
+```sh
+npm install
+npm run dev
+npm run build
+npm run lint
+```
+
+The routes are `/login`, `/register`, `/confirm-pending`, `/auth/confirm`, `/forgot-password`, `/reset-password`, and `/tasks`. `/` redirects to `/login`. `/tasks` requires an account with a confirmed email. The Auth callback and redirect setup is described in `src/features/auth/README.md`.
+
+At Stage 4 checkpoint 2, authentication uses Supabase. Place the project URL and publishable key in `.env.local` as `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. The file is ignored by Git. Never place privileged keys in this browser application.
+
+At Stage 4 checkpoint 3, the task screen loads and changes the signed-in user's tasks in Supabase. Reloading and signing in again fetch the saved data. Two-account isolation verification belongs to checkpoint 4. GitHub and Vercel are not connected; the application has not been published.
