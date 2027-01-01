@@ -1,14 +1,14 @@
 :root {
   font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  color: #f5f7f1;
-  background: #111c22;
+  color: #f6f2fa;
+  background: #23212b;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 }
 
 .auth-route-state { min-height: 100svh; display: flex; align-items: center; justify-content: center; gap: 12px; color: var(--text); background: var(--bg); padding: 24px; }
-.auth-route-state button { min-height: 44px; border: 0; background: none; color: var(--lime); font-weight: 700; }
+.auth-route-state button { min-height: 44px; border: 0; background: none; color: var(--accent); font-weight: 700; }
 
 * { box-sizing: border-box; }
 html { min-width: 320px; }
@@ -16,17 +16,17 @@ body { margin: 0; min-width: 320px; }
 button, input, textarea { font: inherit; }
 button { cursor: pointer; }
 a { color: inherit; }
-:focus-visible { outline: 2px solid #c5f07e; outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 :root {
-  --bg: #111c22;
-  --sidebar: #182a31;
-  --card: #1c2c33;
-  --filter: #23363d;
-  --border: #33464b;
-  --lime: #c5f07e;
-  --text: #f5f7f1;
-  --muted: #a0afad;
-  --subtle: #819893;
-  --danger: #d49a98;
+  --bg: #23212b;
+  --sidebar: #2b2835;
+  --card: #302c3b;
+  --filter: #342f42;
+  --border: #4b455b;
+  --accent: #c09bfe;
+  --text: #f6f2fa;
+  --muted: #bdb4c9;
+  --subtle: #a99fb8;
+  --danger: #e0a1a9;
 }
