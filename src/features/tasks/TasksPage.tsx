@@ -12,6 +12,7 @@ type View = 'all' | 'active' | 'completed'
 type FormMode = { kind: 'create' } | { kind: 'edit'; task: Task } | null
 type LoadState = 'loading' | 'ready' | 'error'
 const viewLabels: Record<View, string> = { all: 'Все задачи', active: 'Активные', completed: 'Выполненные' }
+const viewIcons: Record<View, string> = { all: '▦', active: '○', completed: '✓' }
 
 function sortNewest(tasks: Task[]) {
   return [...tasks].sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id))
@@ -37,6 +38,13 @@ export default function TasksPage() {
   const [loadState, setLoadState] = useState<LoadState>('loading')
   const loadRequest = useRef(0)
   const [view, setView] = useState<View>('all')
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
+  const searchInputRef = useRef<HTMLInputElement>(null)
+  const searchTriggerRef = useRef<HTMLButtonElement | null>(null)
+  const mobileMenuTriggerRef = useRef<HTMLButtonElement>(null)
   const [formMode, setFormMode] = useState<FormMode>(null)
   const [deleting, setDeleting] = useState<Task | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
@@ -65,8 +73,36 @@ export default function TasksPage() {
     return () => { window.clearTimeout(timer); loadRequest.current += 1 }
   }, [load, user?.id])
 
-  const active = sortNewest(tasks.filter(task => !task.completed))
-  const completed = sortNewest(tasks.filter(task => task.completed))
+  useEffect(() => { if (searchOpen) searchInputRef.current?.focus() }, [searchOpen])
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') { setMobileMenuOpen(false); mobileMenuTriggerRef.current?.focus() }
+    }
+    window.addEventListener('keydown', onEscape)
+    return () => window.removeEventListener('keydown', onEscape)
+  }, [mobileMenuOpen])
+
+  const query = searchQuery.trim().toLocaleLowerCase('ru-RU')
+  const matchingTasks = query
+    ? tasks.filter(task => `${task.title} ${task.description ?? ''}`.toLocaleLowerCase('ru-RU').includes(query))
+    : tasks
+  const active = sortNewest(matchingTasks.filter(task => !task.completed))
+  const completed = sortNewest(matchingTasks.filter(task => task.completed))
+
+  const closeSearch = () => {
+    setSearchOpen(false)
+    setSearchQuery('')
+    searchTriggerRef.current?.focus()
+  }
+
+  const toggleSearch = (button: HTMLButtonElement) => {
+    if (searchOpen) { closeSearch(); return }
+    searchTriggerRef.current = button
+    setMobileMenuOpen(false)
+    setSearchOpen(true)
+  }
 
   const signOut = async () => {
     if (busy) return
@@ -142,8 +178,12 @@ export default function TasksPage() {
   }
 
   const navigation = (className: string) => <nav className={className} aria-label="Разделы задач">
-    {(['all', 'active', 'completed'] as const).map(item => <button key={item} type="button" aria-current={view === item ? 'page' : undefined} className={view === item ? 'is-current' : ''} onClick={() => setView(item)}>{viewLabels[item]}</button>)}
+    {(['all', 'active', 'completed'] as const).map(item => <button key={item} type="button" aria-label={viewLabels[item]} aria-current={view === item ? 'page' : undefined} className={view === item ? 'is-current' : ''} onClick={() => { setView(item); setMobileMenuOpen(false) }}><span className="nav-icon" aria-hidden="true">{viewIcons[item]}</span><span className="nav-label">{viewLabels[item]}</span></button>)}
   </nav>
+  const headerTools = (mobile: boolean) => <div className="tasks-header-tools">
+    <button type="button" className={`tasks-icon-button ${searchOpen ? 'is-current' : ''}`} aria-label="Поиск задач" aria-controls="task-search" aria-expanded={searchOpen} title="Поиск задач" onClick={event => toggleSearch(event.currentTarget)}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5" /><path d="m16 16 5 5" /></svg></button>
+    <button type="button" className="tasks-icon-button" ref={mobile ? mobileMenuTriggerRef : undefined} aria-label={mobile ? (mobileMenuOpen ? 'Закрыть меню' : 'Открыть меню') : (sidebarCollapsed ? 'Развернуть боковую панель' : 'Свернуть боковую панель')} aria-controls="tasks-sidebar" aria-expanded={mobile ? mobileMenuOpen : !sidebarCollapsed} title={mobile ? 'Меню' : 'Боковая панель'} onClick={() => mobile ? setMobileMenuOpen(open => !open) : setSidebarCollapsed(collapsed => !collapsed)}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" /><path d="M12 3v18" /></svg></button>
+  </div>
   const card = (task: Task) => <article className={`task-card ${task.completed ? 'task-card--done' : ''}`} key={task.id}>
     <div className="task-card__info"><span className="task-card__status" aria-hidden="true">{task.completed ? '✓' : ''}</span><div className="task-card__copy"><h3>{task.title}</h3>{task.description && <p>{task.description}</p>}<small>Создано {createdLabel(task.createdAt)}</small></div></div>
     <div className="task-card__actions">
@@ -154,19 +194,22 @@ export default function TasksPage() {
   </article>
   const section = (kind: 'active' | 'completed', items: Task[]) => <section className="task-section" aria-labelledby={`${kind}-heading`} key={kind}>
     <div className="task-section__heading"><h2 id={`${kind}-heading`}>{viewLabels[kind]}</h2><span className="task-count">{items.length}</span></div>
-    {items.length ? <div className="task-list">{items.map(card)}</div> : <div className="task-empty"><p>{kind === 'active' ? 'Пока нет активных задач.' : 'Пока нет выполненных задач.'}</p>{kind === 'active' && <button type="button" onClick={() => setFormMode({ kind: 'create' })}>Создать задачу</button>}</div>}
+    {items.length ? <div className="task-list">{items.map(card)}</div> : <div className="task-empty"><p>{query ? 'Поиск не дал результатов в этом разделе.' : kind === 'active' ? 'Пока нет активных задач.' : 'Пока нет выполненных задач.'}</p>{!query && kind === 'active' && <button type="button" onClick={() => setFormMode({ kind: 'create' })}>Создать задачу</button>}</div>}
   </section>
 
-  return <div className="tasks-shell">
-    <aside className="tasks-sidebar"><Brand /><div className="tasks-sidebar__nav-title">РАЗДЕЛЫ</div>{navigation('tasks-sidebar__nav')}<div className="tasks-sidebar__profile"><span className="profile-avatar">{user?.email?.slice(0, 1).toUpperCase() ?? '?'}</span><div><strong>{user?.email}</strong><button type="button" onClick={() => void signOut()} disabled={busy === 'signout'}>{busy === 'signout' ? 'Выходим…' : 'Выйти'}</button></div></div></aside>
+  return <div className={`tasks-shell ${sidebarCollapsed ? 'tasks-shell--collapsed' : ''}`}>
+    {mobileMenuOpen && <button type="button" className="tasks-menu-backdrop" aria-label="Закрыть меню" onClick={() => { setMobileMenuOpen(false); mobileMenuTriggerRef.current?.focus() }} />}
+    <aside id="tasks-sidebar" className={`tasks-sidebar ${mobileMenuOpen ? 'tasks-sidebar--open' : ''}`}><div className="tasks-sidebar__header"><Brand />{headerTools(false)}</div><div className="tasks-sidebar__nav-title">РАЗДЕЛЫ</div>{navigation('tasks-sidebar__nav')}<div className="tasks-sidebar__profile"><span className="profile-avatar">{user?.email?.slice(0, 1).toUpperCase() ?? '?'}</span><div><strong>{user?.email}</strong><button type="button" onClick={() => void signOut()} disabled={busy === 'signout'}>{busy === 'signout' ? 'Выходим…' : 'Выйти'}</button></div></div></aside>
     <div className="tasks-body">
-      <header className="tasks-mobile-header"><Brand compact /><button type="button" onClick={() => void signOut()} disabled={busy === 'signout'}>{busy === 'signout' ? 'Выходим…' : 'Выйти'}</button></header>
+      <header className="tasks-mobile-header"><Brand compact />{headerTools(true)}</header>
       <main className="tasks-main">
+        {searchOpen && <div id="task-search" className="task-search"><label htmlFor="task-search-input">Поиск задач</label><div className="task-search__row"><input ref={searchInputRef} id="task-search-input" type="search" value={searchQuery} onChange={event => setSearchQuery(event.target.value)} onKeyDown={event => { if (event.key === 'Escape') closeSearch() }} placeholder="Название или описание" /><button type="button" onClick={closeSearch} aria-label="Закрыть поиск">Закрыть</button></div></div>}
         <p className="tasks-breadcrumb">ЗАДАЧИ&nbsp; / &nbsp;ЛИЧНОЕ</p>
         <div className="tasks-heading"><div><h1>Мои задачи</h1><p>От общего списка — к следующему действию.</p></div><button className="new-task" type="button" onClick={() => setFormMode({ kind: 'create' })} disabled={loadState !== 'ready' || Boolean(busy)}>+ &nbsp;Новая задача</button></div>
         {navigation('tasks-filters')}
         {message && <div className={`task-notice ${messageIsError ? 'task-notice--error' : ''}`} role={messageIsError ? 'alert' : 'status'}>{message}</div>}
-        {loadState === 'loading' ? <div className="task-state" role="status">Загружаем задачи…</div> : loadState === 'error' ? <div className="task-state task-state--error" role="alert"><strong>Не удалось загрузить задачи.</strong><p>Проверьте подключение и попробуйте ещё раз.</p><button type="button" onClick={() => void load()}>Повторить</button></div> : <div className="task-sections">{view !== 'completed' && section('active', active)}{view !== 'active' && section('completed', completed)}</div>}
+        {query && loadState === 'ready' && <p className="task-search__count" role="status">Найдено задач: {matchingTasks.length}</p>}
+        {loadState === 'loading' ? <div className="task-state" role="status">Загружаем задачи…</div> : loadState === 'error' ? <div className="task-state task-state--error" role="alert"><strong>Не удалось загрузить задачи.</strong><p>Проверьте подключение и попробуйте ещё раз.</p><button type="button" onClick={() => void load()}>Повторить</button></div> : query && matchingTasks.length === 0 ? <div className="task-state" role="status">По запросу ничего не найдено.</div> : <div className="task-sections">{view !== 'completed' && section('active', active)}{view !== 'active' && section('completed', completed)}</div>}
       </main>
     </div>
     {formMode && <TaskFormDialog key={formMode.kind === 'edit' ? formMode.task.id : 'create'} task={formMode.kind === 'edit' ? formMode.task : undefined} busy={busy === 'save'} saveError={formError} onClose={() => { setFormMode(null); setFormError('') }} onChange={() => setFormError('')} onSave={saveTask} />}

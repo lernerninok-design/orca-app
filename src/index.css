@@ -8,7 +8,7 @@
 }
 
 .auth-route-state { min-height: 100svh; display: flex; align-items: center; justify-content: center; gap: 12px; color: var(--text); background: var(--bg); padding: 24px; }
-.auth-route-state button { min-height: 44px; border: 0; background: none; color: var(--accent); font-weight: 700; }
+.auth-route-state button { min-height: 44px; border: 0; background: none; color: var(--accent-text); font-weight: 700; }
 
 * { box-sizing: border-box; }
 html { min-width: 320px; }
@@ -24,7 +24,8 @@ a { color: inherit; }
   --card: #302c3b;
   --filter: #342f42;
   --border: #4b455b;
-  --accent: #c09bfe;
+  --accent: #8465ff;
+  --accent-text: #b8a7ff;
   --text: #f6f2fa;
   --muted: #bdb4c9;
   --subtle: #a99fb8;
