@@ -1,9 +1,10 @@
-.brand { display: inline-flex; align-items: center; gap: 15px; white-space: nowrap; }
-.brand__mark { width: 44px; height: 44px; display: grid; place-items: center; position: relative; border-radius: 12px; background: var(--accent); }
-.brand__mark::before { content: ''; width: 26px; height: 26px; border-radius: 50%; background: #2c223b; }
-.brand__mark span { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); top: 9px; right: 9px; }
-.brand__name { font-size: 29px; font-weight: 800; line-height: 1; letter-spacing: -.04em; }
-.brand--compact .brand__mark { width: 32px; height: 32px; border-radius: 9px; }
-.brand--compact .brand__mark::before { width: 20px; height: 20px; }
-.brand--compact .brand__mark span { width: 8px; height: 8px; top: 6px; right: 6px; }
-.brand--compact .brand__name { font-size: 22px; }
+.brand { display: inline-flex; align-items: center; gap: 11px; white-space: nowrap; }
+.brand__mark { width: 33px; height: 33px; display: grid; place-items: center; position: relative; border-radius: 9px; background: var(--accent); }
+.brand__mark::before { content: ''; width: 20px; height: 20px; border-radius: 50%; background: #2c223b; }
+.brand__mark span { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); top: 7px; right: 7px; }
+.brand__name { font-size: 22px; font-weight: 800; line-height: 1; letter-spacing: -.04em; }
+.brand--compact { gap: 8px; }
+.brand--compact .brand__mark { width: 24px; height: 24px; border-radius: 7px; }
+.brand--compact .brand__mark::before { width: 15px; height: 15px; }
+.brand--compact .brand__mark span { width: 6px; height: 6px; top: 5px; right: 5px; }
+.brand--compact .brand__name { font-size: 16.5px; }
