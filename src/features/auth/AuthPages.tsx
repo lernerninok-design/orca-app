@@ -8,8 +8,15 @@ import { consumeAuthLink, type LinkResult } from './authCallbacks.ts'
 import { authErrorText } from './authErrors.ts'
 import './auth.css'
 
-const confirmationRedirect = () => `${window.location.origin}${routePaths.confirmationResult}`
-const recoveryRedirect = () => `${window.location.origin}${routePaths.newPassword}`
+// Use the deployment base path; Pages serves directory entry documents.
+const authRedirect = (route: string) => {
+  const base = import.meta.env.BASE_URL
+  const url = new URL(`${base}${route.replace(/^\//, '')}`, window.location.origin)
+  if (base !== '/') url.pathname += '/'
+  return url.href
+}
+const confirmationRedirect = () => authRedirect(routePaths.confirmationResult)
+const recoveryRedirect = () => authRedirect(routePaths.newPassword)
 
 function AuthFrame({ eyebrow, title, subtitle, children }: { eyebrow: string; title: string; subtitle: string; children: ReactNode }) {
   return <main className="auth-shell">

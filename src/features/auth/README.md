@@ -10,3 +10,10 @@ Supabase Auth URL configuration must allow these exact local redirect URLs:
 - `http://127.0.0.1:5173/reset-password`
 
 Local Vite uses port 5173 and host `127.0.0.1`. Add published URLs only when publication is separately authorized. Keep the local `.env.local` limited to `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
+
+GitHub Pages production redirect URLs (to allow only with owner approval):
+
+- `https://lernerninok-design.github.io/orca-app/auth/confirm/`
+- `https://lernerninok-design.github.io/orca-app/reset-password/`
+
+The production Site URL is `https://lernerninok-design.github.io/orca-app/`. Local redirect addresses above remain unchanged.
