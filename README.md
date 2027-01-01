@@ -30,3 +30,11 @@ The routes are `/login`, `/register`, `/confirm-pending`, `/auth/confirm`, `/for
 At Stage 4 checkpoint 2, authentication uses Supabase. Place the project URL and publishable key in `.env.local` as `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. The file is ignored by Git. Never place privileged keys in this browser application.
 
 At Stage 4 checkpoint 3, the task screen loads and changes the signed-in user's tasks in Supabase. Reloading and signing in again fetch the saved data. Two-account isolation verification belongs to checkpoint 4. The GitHub Pages deployment builds from `main` using `.github/workflows/deploy.yml`. The production base path is `/orca-app/`; local development remains at `/`. Deployment requires the two browser-safe Supabase values in GitHub Actions and the exact published Auth redirect URLs. GitHub Pages deployment status is reported separately from the build.
+
+## Maintenance and releases
+
+Track work in GitHub Issues. Use one task branch (`fix/issue-<number>-<name>` or `feature/issue-<number>-<name>`) and one pull request against `main`; do not push directly to main. Run local lint, TypeScript/build, available relevant tests and browser regression checks. Do not run destructive production tests or apply database changes without separate owner approval.
+
+The PR workflow `.github/workflows/pr-check.yml` validates lint, TypeScript, Vite build, static route entry files and entry assets using non-production placeholder values. It does not deploy or access Supabase. This is not proof of live functionality or security.
+
+The owner reviews and merges the PR after checks pass. The existing `.github/workflows/deploy.yml` automatically builds and deploys GitHub Pages after a push to main. Check the relevant Actions run and the live site before reporting a successful release. A failed build does not deploy; fix failures through another PR. No automatic merge.
