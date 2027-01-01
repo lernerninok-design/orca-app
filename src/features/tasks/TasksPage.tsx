@@ -9,16 +9,25 @@ import { createTask, editTask, listTasks, removeTask, setTaskCompleted, taskErro
 import './tasks.css'
 
 type View = 'all' | 'active' | 'completed'
+type Layout = 'list' | 'grid'
 type FormMode = { kind: 'create' } | { kind: 'edit'; task: Task } | null
 type LoadState = 'loading' | 'ready' | 'error'
 const viewLabels: Record<View, string> = { all: 'Все задачи', active: 'Активные', completed: 'Выполненные' }
 
-function MenuIcon({ kind }: { kind: 'list' | 'projects' | 'goals' }) {
+function MenuIcon({ kind }: { kind: 'list' | 'grid' | 'projects' | 'goals' | 'settings' | 'notifications' }) {
   return <svg className="tasks-sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     {kind === 'list' && <><path d="M9 6h11M9 12h11M9 18h11" /><circle cx="4.5" cy="6" r="1" /><circle cx="4.5" cy="12" r="1" /><circle cx="4.5" cy="18" r="1" /></>}
+    {kind === 'grid' && <><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></>}
     {kind === 'projects' && <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" />}
     {kind === 'goals' && <><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="4" /><circle cx="12" cy="12" r="1" /></>}
+    {kind === 'settings' && <><path d="M10.3 2.8h3.4l.6 2.1a7.5 7.5 0 0 1 1.7.9l2-.8 2.4 2.4-.8 2a7.5 7.5 0 0 1 .9 1.7l2.1.6v3.4l-2.1.6a7.5 7.5 0 0 1-.9 1.7l.8 2-2.4 2.4-2-.8a7.5 7.5 0 0 1-1.7.9l-.6 2.1h-3.4l-.6-2.1a7.5 7.5 0 0 1-1.7-.9l-2 .8-2.4-2.4.8-2a7.5 7.5 0 0 1-.9-1.7l-2.1-.6v-3.4l2.1-.6a7.5 7.5 0 0 1 .9-1.7l-.8-2L6 5l2 .8a7.5 7.5 0 0 1 1.7-.9l.6-2.1Z" /><circle cx="12" cy="12.5" r="3" /></>}
+    {kind === 'notifications' && <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z" /><path d="M10 21h4" /></>}
   </svg>
+}
+
+// Solar Add Linear by 480 Design, CC BY 4.0: https://www.powerlibs.com/icons/solar/add-linear
+function AddIcon() {
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12h16M12.0204 4v16" /></svg>
 }
 
 function sortNewest(tasks: Task[]) {
@@ -45,6 +54,7 @@ export default function TasksPage() {
   const [loadState, setLoadState] = useState<LoadState>('loading')
   const loadRequest = useRef(0)
   const [view, setView] = useState<View>('all')
+  const [layout, setLayout] = useState<Layout>('list')
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
@@ -184,9 +194,15 @@ export default function TasksPage() {
     }
   }
 
-  const navigation = () => <nav className="tasks-filters" aria-label="Фильтр задач">
-    {(['all', 'active', 'completed'] as const).map(item => <button key={item} type="button" aria-label={viewLabels[item]} aria-current={view === item ? 'page' : undefined} className={view === item ? 'is-current' : ''} onClick={() => setView(item)}>{viewLabels[item]}</button>)}
-  </nav>
+  const navigation = () => <div className="tasks-filters">
+    <nav className="tasks-filters__views" aria-label="Фильтр задач">
+      {(['all', 'active', 'completed'] as const).map(item => <button key={item} type="button" aria-label={viewLabels[item]} aria-current={view === item ? 'page' : undefined} className={view === item ? 'is-current' : ''} onClick={() => setView(item)}>{viewLabels[item]}</button>)}
+    </nav>
+    <div className="tasks-layout-toggle" role="group" aria-label="Вид задач">
+      <button type="button" className={layout === 'list' ? 'is-current' : ''} aria-label="Показать списком" aria-pressed={layout === 'list'} title="Список" onClick={() => setLayout('list')}><MenuIcon kind="list" /></button>
+      <button type="button" className={layout === 'grid' ? 'is-current' : ''} aria-label="Показать плиткой" aria-pressed={layout === 'grid'} title="Плитка" onClick={() => setLayout('grid')}><MenuIcon kind="grid" /></button>
+    </div>
+  </div>
   const headerTools = (mobile: boolean) => <div className="tasks-header-tools">
     <button type="button" className={`tasks-icon-button ${searchOpen ? 'is-current' : ''}`} aria-label="Поиск задач" aria-controls="task-search" aria-expanded={searchOpen} title="Поиск задач" onClick={event => toggleSearch(event.currentTarget)}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5" /><path d="m16 16 5 5" /></svg></button>
     <button type="button" className="tasks-icon-button" ref={mobile ? mobileMenuTriggerRef : undefined} aria-label={mobile ? (mobileMenuOpen ? 'Закрыть меню' : 'Открыть меню') : (sidebarCollapsed ? 'Развернуть боковую панель' : 'Свернуть боковую панель')} aria-controls="tasks-sidebar" aria-expanded={mobile ? mobileMenuOpen : !sidebarCollapsed} title={mobile ? 'Меню' : 'Боковая панель'} onClick={() => mobile ? setMobileMenuOpen(open => !open) : setSidebarCollapsed(collapsed => !collapsed)}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" /><path d="M12 3v18" /></svg></button>
@@ -201,7 +217,7 @@ export default function TasksPage() {
   </article>
   const section = (kind: 'active' | 'completed', items: Task[]) => <section className="task-section" aria-labelledby={`${kind}-heading`} key={kind}>
     <div className="task-section__heading"><h2 id={`${kind}-heading`}>{viewLabels[kind]}</h2><span className="task-count">{items.length}</span></div>
-    {items.length ? <div className="task-list">{items.map(card)}</div> : <div className="task-empty"><p>{query ? 'Поиск не дал результатов в этом разделе.' : kind === 'active' ? 'Пока нет активных задач.' : 'Пока нет выполненных задач.'}</p>{!query && kind === 'active' && <button type="button" onClick={() => setFormMode({ kind: 'create' })}>Создать задачу</button>}</div>}
+    {items.length ? <div className={`task-list ${layout === 'grid' ? 'task-list--grid' : ''}`}>{items.map(card)}</div> : <div className="task-empty"><p>{query ? 'Поиск не дал результатов в этом разделе.' : kind === 'active' ? 'Пока нет активных задач.' : 'Пока нет выполненных задач.'}</p>{!query && kind === 'active' && <button type="button" onClick={() => setFormMode({ kind: 'create' })}>Создать задачу</button>}</div>}
   </section>
 
   return <div className={`tasks-shell ${sidebarCollapsed ? 'tasks-shell--collapsed' : ''}`}>
@@ -212,6 +228,8 @@ export default function TasksPage() {
         <button type="button" aria-label="Все задачи" aria-current={view === 'all' ? 'page' : undefined} className={view === 'all' ? 'is-current' : ''} onClick={() => { setView('all'); setMobileMenuOpen(false) }}><MenuIcon kind="list" /><span className="nav-label">Все задачи</span></button>
         <span className="tasks-sidebar__item"><MenuIcon kind="projects" /><span className="nav-label">Проекты</span></span>
         <span className="tasks-sidebar__item"><MenuIcon kind="goals" /><span className="nav-label">Цели</span></span>
+        <span className="tasks-sidebar__item"><MenuIcon kind="notifications" /><span className="nav-label">Уведомления</span></span>
+        <span className="tasks-sidebar__item"><MenuIcon kind="settings" /><span className="nav-label">Настройки</span></span>
       </nav>
       <div className="tasks-sidebar__profile"><span className="profile-avatar">{user?.email?.slice(0, 1).toUpperCase() ?? '?'}</span><div><strong>{user?.email}</strong><button type="button" onClick={() => void signOut()} disabled={busy === 'signout'}>{busy === 'signout' ? 'Выходим…' : 'Выйти'}</button></div></div>
     </aside>
@@ -219,8 +237,8 @@ export default function TasksPage() {
       <header className="tasks-mobile-header"><Brand compact />{headerTools(true)}</header>
       <main className="tasks-main">
         {searchOpen && <div id="task-search" className="task-search"><label htmlFor="task-search-input">Поиск задач</label><div className="task-search__row"><input ref={searchInputRef} id="task-search-input" type="search" value={searchQuery} onChange={event => setSearchQuery(event.target.value)} onKeyDown={event => { if (event.key === 'Escape') closeSearch() }} placeholder="Название или описание" /><button type="button" onClick={closeSearch} aria-label="Закрыть поиск">Закрыть</button></div></div>}
-        <p className="tasks-breadcrumb">ЗАДАЧИ&nbsp; / &nbsp;ЛИЧНОЕ</p>
-        <div className="tasks-heading"><div><h1>Мои задачи</h1><p>От общего списка — к следующему действию.</p></div><button className="new-task" type="button" onClick={() => setFormMode({ kind: 'create' })} disabled={loadState !== 'ready' || Boolean(busy)}>+ &nbsp;Новая задача</button></div>
+        <p className="tasks-breadcrumb"><span>Главная</span><span aria-hidden="true">/</span><span aria-current="page">Все задачи</span></p>
+        <div className="tasks-heading"><div><h1>Список всех задач</h1><p>Планируйте дела и следите за их выполнением.</p></div><button className="new-task" type="button" onClick={() => setFormMode({ kind: 'create' })} disabled={loadState !== 'ready' || Boolean(busy)}><AddIcon />Новая задача</button></div>
         {navigation()}
         {message && <div className={`task-notice ${messageIsError ? 'task-notice--error' : ''}`} role={messageIsError ? 'alert' : 'status'}>{message}</div>}
         {query && loadState === 'ready' && <p className="task-search__count" role="status">Найдено задач: {matchingTasks.length}</p>}

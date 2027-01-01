@@ -38,3 +38,7 @@ Track work in GitHub Issues. Use one task branch (`fix/issue-<number>-<name>` or
 The PR workflow `.github/workflows/pr-check.yml` validates lint, TypeScript, Vite build, static route entry files and entry assets using non-production placeholder values. It does not deploy or access Supabase. This is not proof of live functionality or security.
 
 The owner reviews and merges the PR after checks pass. The existing `.github/workflows/deploy.yml` automatically builds and deploys GitHub Pages after a push to main. Check the relevant Actions run and the live site before reporting a successful release. A failed build does not deploy; fix failures through another PR. No automatic merge.
+
+## Icon credit
+
+The “New task” button uses [Solar Add Linear](https://www.powerlibs.com/icons/solar/add-linear) by 480 Design, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It is displayed at 16 px.
