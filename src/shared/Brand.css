@@ -1,7 +1,7 @@
 .brand { display: inline-flex; align-items: center; gap: 15px; white-space: nowrap; }
-.brand__mark { width: 44px; height: 44px; display: grid; place-items: center; position: relative; border-radius: 12px; background: var(--lime); }
-.brand__mark::before { content: ''; width: 26px; height: 26px; border-radius: 50%; background: #1d3a38; }
-.brand__mark span { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: var(--lime); top: 9px; right: 9px; }
+.brand__mark { width: 44px; height: 44px; display: grid; place-items: center; position: relative; border-radius: 12px; background: var(--accent); }
+.brand__mark::before { content: ''; width: 26px; height: 26px; border-radius: 50%; background: #2c223b; }
+.brand__mark span { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); top: 9px; right: 9px; }
 .brand__name { font-size: 29px; font-weight: 800; line-height: 1; letter-spacing: -.04em; }
 .brand--compact .brand__mark { width: 32px; height: 32px; border-radius: 9px; }
 .brand--compact .brand__mark::before { width: 20px; height: 20px; }
