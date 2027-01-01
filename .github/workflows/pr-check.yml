@@ -1,0 +1,50 @@
+name: Orca PR checks
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orca-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  lint-build:
+    name: orca-pr-lint-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - name: TypeScript and production build (no production secrets)
+        env:
+          VITE_SUPABASE_URL: https://example.invalid
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
+        run: npm run build
+      - name: Check static route entry files and assets
+        run: |
+          node --input-type=module - <<'NODE'
+          import { readFileSync, existsSync } from 'node:fs'
+          import { routePaths } from './src/shared/routePaths.ts'
+          const entry = readFileSync('dist/index.html', 'utf8')
+          for (const route of Object.values(routePaths)) {
+            const path = 'dist/' + route.replace(/^\//, '') + '/index.html'
+            if (readFileSync(path, 'utf8') !== entry) throw new Error('Route entry differs: ' + route)
+          }
+          if (readFileSync('dist/404.html', 'utf8') !== entry) throw new Error('404 fallback differs')
+          if (!existsSync('dist/.nojekyll')) throw new Error('Missing .nojekyll')
+          const assets = [...entry.matchAll(/(?:src|href)="\/orca-app\/(assets\/[^"]+)"/g)].map(match => match[1])
+          if (!assets.some(path => path.endsWith('.js')) || !assets.some(path => path.endsWith('.css'))) throw new Error('Missing JS or CSS assets')
+          for (const asset of assets) if (!existsSync('dist/' + asset)) throw new Error('Missing asset: ' + asset)
+          console.log('Static routes and entry assets OK')
+          NODE
