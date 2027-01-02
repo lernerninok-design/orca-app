@@ -6,6 +6,8 @@ import { routePaths } from '../shared/routePaths.ts'
 import { RequireConfirmedAuth } from '../features/auth/AuthProvider.tsx'
 
 const TasksPage = lazy(() => import('../features/tasks/TasksPage.tsx'))
+const ProjectsPage = lazy(() => import('../features/projects/ProjectsPage.tsx'))
+const SharedProjectPage = lazy(() => import('../features/projects/SharedProjectPage.tsx'))
 
 export default function AppRouter() {
   return (
@@ -18,6 +20,8 @@ export default function AppRouter() {
       <Route path={routePaths.recoveryRequest} element={<ForgotPasswordPage />} />
       <Route path={routePaths.newPassword} element={<ResetPasswordPage />} />
       <Route path={routePaths.tasks} element={<RequireConfirmedAuth><Suspense fallback={<main className="auth-route-state" role="status">Загружаем задачи…</main>}><TasksPage /></Suspense></RequireConfirmedAuth>} />
+      <Route path={routePaths.projects} element={<RequireConfirmedAuth><Suspense fallback={<main className="auth-route-state" role="status">Загружаем проекты…</main>}><ProjectsPage /></Suspense></RequireConfirmedAuth>} />
+      <Route path={routePaths.sharedProject} element={<Suspense fallback={<main className="auth-route-state" role="status">Загружаем проект…</main>}><SharedProjectPage /></Suspense>} />
       <Route path="*" element={<RoutePlaceholder title="Страница не найдена" />} />
     </Routes>
   )

@@ -6,4 +6,6 @@ export const routePaths = {
   recoveryRequest: '/forgot-password',
   newPassword: '/reset-password',
   tasks: '/tasks',
+  projects: '/projects',
+  sharedProject: '/projects/shared',
 } as const

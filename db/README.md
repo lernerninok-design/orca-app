@@ -12,6 +12,8 @@ RLS is enabled and forced. Separate SELECT, INSERT, UPDATE, and DELETE policies 
 node db/tests/rls_isolation.mjs
 ```
 
+The Projects migration and its public-link isolation are checked independently with `node db/tests/projects_rls.mjs`. Run both local database checks with `npm run test:db`.
+
 Alternatively, point `PGLITE_MODULE` to an existing local PGlite ESM build. No Supabase credentials or network connection are used by this test. It checks direct SQL behavior, including denied cross-user operations and service-field changes. It does not replace testing in the eventual Supabase project with real accounts, JWTs, and PostgREST requests.
 
 The migration is already applied to project `cmozyvjncfyzvriyccdj`. Do not reapply it. Continue any future schema work with a new versioned migration and repeat the isolation checks against the target environment. Keep service-role credentials out of the frontend.
