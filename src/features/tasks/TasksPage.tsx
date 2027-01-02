@@ -221,7 +221,7 @@ export default function TasksPage() {
       <div className="tasks-sidebar__header"><Brand />{headerTools(false)}</div>
       <nav className="tasks-sidebar__nav" aria-label="Меню">
         <button type="button" aria-label="Все задачи" aria-current={view === 'all' ? 'page' : undefined} className={view === 'all' ? 'is-current' : ''} onClick={() => { setView('all'); setMobileMenuOpen(false) }}><ListUnorderedIcon className="tasks-sidebar__icon" size={16} aria-hidden="true" /><span className="nav-label">Все задачи</span></button>
-        <span className="tasks-sidebar__item"><FolderIcon className="tasks-sidebar__icon" size={16} aria-hidden="true" /><span className="nav-label">Проекты</span></span>
+        <button type="button" onClick={() => navigate(routePaths.projects)}><FolderIcon className="tasks-sidebar__icon" size={16} aria-hidden="true" /><span className="nav-label">Проекты</span></button>
         <span className="tasks-sidebar__item"><TargetIcon className="tasks-sidebar__icon" size={16} aria-hidden="true" /><span className="nav-label">Цели</span></span>
         <span className="tasks-sidebar__item"><BellIcon className="tasks-sidebar__icon" size={16} aria-hidden="true" /><span className="nav-label">Уведомления</span></span>
         <span className="tasks-sidebar__item"><SettingsIcon className="tasks-sidebar__icon" size={16} aria-hidden="true" /><span className="nav-label">Настройки</span></span>
