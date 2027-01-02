@@ -33,7 +33,7 @@
 .tasks-breadcrumb { display: flex; gap: 9px; margin: 0 0 70px; color: #706f75; font-size: 12px; font-weight: 500; }
 .tasks-breadcrumb [aria-current='page'] { color: #fff; }
 .tasks-heading { display: flex; align-items: start; justify-content: space-between; gap: 24px; }
-.tasks-heading h1 { margin: 0 0 12px; font-size: 30px; font-weight: 500; line-height: 1.15; }
+.tasks-heading h1 { margin: 0 0 8px; font-size: 30px; font-weight: 500; line-height: 1.15; letter-spacing: calc(-.04em + .1px); }
 .tasks-heading p { margin: 0; color: rgb(255 255 255 / 50%); font-family: Onest, system-ui, sans-serif; font-size: 15px; }
 .new-task { flex: none; min-width: 180px; min-height: 47px; margin-top: 9px; padding: 0 16px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 12px; background: var(--accent); color: #fff; font-size: 15px; font-weight: 600; }
 .new-task svg { width: 16px; height: 16px; flex: none; }
@@ -128,7 +128,7 @@
   .task-search { margin-bottom: 25px; }
   .tasks-breadcrumb { display: none; }
   .tasks-heading { display: block; }
-  .tasks-heading h1 { font-size: 30px; margin-bottom: 10px; }
+  .tasks-heading h1 { font-size: 30px; margin-bottom: 8px; }
   .tasks-heading p { font-size: 13px; }
   .new-task { width: 100%; margin-top: 24px; font-size: 15px; min-height: 48px; }
   .tasks-filters { flex-wrap: wrap; margin-top: 16px; padding: 5px; gap: 3px; }
