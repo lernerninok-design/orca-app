@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "test:db": "node db/tests/rls_isolation.mjs && node db/tests/projects_rls.mjs",
+    "test:db": "node db/tests/rls_isolation.mjs && node db/tests/projects_rls.mjs && node db/tests/project_tasks_rls.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

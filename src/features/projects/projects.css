@@ -1,6 +1,10 @@
 .project-filters .tasks-filters__views { overflow-x: auto; scrollbar-width: none; }
 .project-filters .tasks-filters__views::-webkit-scrollbar { display: none; }
 .project-card__icon { flex: none; margin-top: 2px; color: var(--accent-text); }
+.project-card { position: relative; }
+.project-card:hover { border-color: #8465ff; }
+.project-card__open { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.project-card__actions { position: relative; z-index: 2; }
 .project-card__dates { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; color: var(--subtle); font-size: 11px; }
 .project-card__actions { flex-wrap: wrap; justify-content: flex-end; }
 .project-status-select { display: flex; align-items: center; gap: 6px; color: var(--subtle); font-size: 12px; }
@@ -18,5 +22,17 @@
 .shared-project-card dt { color: var(--subtle); font-size: 12px; }
 .shared-project-card dd { margin: 4px 0 0; font-weight: 600; }
 .shared-project-caption { margin-top: 36px; color: var(--subtle); font-size: 12px; }
+.project-detail-fallback { min-height: 100svh; padding: 24px clamp(18px, 5vw, 70px); background: var(--bg); color: var(--text); }
+.project-detail-fallback > div { max-width: 600px; margin: 70px auto; }
+.project-detail-fallback h1 { font-size: 28px; }
+.project-detail-fallback a, .project-detail-fallback button { min-height: 44px; display: inline-flex; align-items: center; border: 0; background: transparent; color: var(--accent-text); font: inherit; }
 @media (max-width: 1190px) { .project-card__actions { justify-content: flex-start; margin-left: 0; } }
 @media (max-width: 767px) { .project-filters .tasks-filters__views { justify-content: flex-start; } .project-filters .tasks-filters__views button { flex: none; padding: 0 10px; } .project-card__actions { justify-content: flex-start; gap: 2px 8px; } }
+.shared-project-tasks { display: grid; gap: 28px; margin-top: 36px; }
+.shared-project-tasks__section h2 { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; font-size: 18px; font-weight: 600; }
+.shared-project-tasks__list { display: grid; gap: 10px; }
+.shared-project-task { padding: 16px 18px; border: 1px solid var(--border); border-radius: 12px; background: #302a47; }
+.shared-project-task h3 { margin: 0; font-size: 16px; overflow-wrap: anywhere; }
+.shared-project-task p { margin: 8px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--muted); font-size: 13px; }
+.shared-project-task small { display: block; margin-top: 10px; color: var(--subtle); }
+.shared-project-tasks__empty { margin: 0; color: var(--subtle); font-size: 13px; }
