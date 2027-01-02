@@ -2,7 +2,7 @@
 .brand__mark { width: 33px; height: 33px; display: grid; place-items: center; position: relative; border-radius: 9px; background: var(--accent); }
 .brand__mark::before { content: ''; width: 20px; height: 20px; border-radius: 50%; background: #d4c9ff; }
 .brand__mark span { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); top: 7px; right: 7px; }
-.brand__name { font-size: 22px; font-weight: 600; line-height: 1; }
+.brand__name { font-size: 22px; font-weight: 600; line-height: 1; letter-spacing: calc(-.04em + .1px); }
 .brand--compact { gap: 8px; }
 .brand--compact .brand__mark { width: 24px; height: 24px; border-radius: 7px; }
 .brand--compact .brand__mark::before { width: 15px; height: 15px; }
