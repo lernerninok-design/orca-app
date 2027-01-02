@@ -1,5 +1,6 @@
 :root {
   font-family: Onest, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  letter-spacing: 1px;
   color: #f6f2fa;
   background: #23212b;
   font-synthesis: none;

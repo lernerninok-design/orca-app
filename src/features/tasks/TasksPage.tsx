@@ -1,5 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
+import { AddIcon } from '@solar-icons/react/linear/add'
+import { BellIcon } from '@solar-icons/react/linear/bell'
+import { CheckIcon } from '@solar-icons/react/linear/check'
+import { FolderIcon } from '@solar-icons/react/linear/folder'
+import { Grid2x2Icon } from '@solar-icons/react/linear/grid-2x2'
+import { ListUnorderedIcon } from '@solar-icons/react/linear/list-unordered'
+import { MagnifierIcon } from '@solar-icons/react/linear/magnifier'
+import { PanelLeftIcon } from '@solar-icons/react/linear/panel-left'
+import { SettingsIcon } from '@solar-icons/react/linear/settings'
+import { TargetIcon } from '@solar-icons/react/linear/target'
+import { UndoLeftIcon } from '@solar-icons/react/linear/undo-left'
 import Brand from '../../shared/Brand.tsx'
 import { routePaths } from '../../shared/routePaths.ts'
 import { supabase } from '../../shared/supabase.ts'
@@ -13,22 +24,6 @@ type Layout = 'list' | 'grid'
 type FormMode = { kind: 'create' } | { kind: 'edit'; task: Task } | null
 type LoadState = 'loading' | 'ready' | 'error'
 const viewLabels: Record<View, string> = { all: 'Все задачи', active: 'Активные', completed: 'Выполненные' }
-
-function MenuIcon({ kind }: { kind: 'list' | 'grid' | 'projects' | 'goals' | 'settings' | 'notifications' }) {
-  return <svg className="tasks-sidebar__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    {kind === 'list' && <><path d="M9 6h11M9 12h11M9 18h11" /><circle cx="4.5" cy="6" r="1" /><circle cx="4.5" cy="12" r="1" /><circle cx="4.5" cy="18" r="1" /></>}
-    {kind === 'grid' && <><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></>}
-    {kind === 'projects' && <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" />}
-    {kind === 'goals' && <><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="4" /><circle cx="12" cy="12" r="1" /></>}
-    {kind === 'settings' && <><path d="M10.3 2.8h3.4l.6 2.1a7.5 7.5 0 0 1 1.7.9l2-.8 2.4 2.4-.8 2a7.5 7.5 0 0 1 .9 1.7l2.1.6v3.4l-2.1.6a7.5 7.5 0 0 1-.9 1.7l.8 2-2.4 2.4-2-.8a7.5 7.5 0 0 1-1.7.9l-.6 2.1h-3.4l-.6-2.1a7.5 7.5 0 0 1-1.7-.9l-2 .8-2.4-2.4.8-2a7.5 7.5 0 0 1-.9-1.7l-2.1-.6v-3.4l2.1-.6a7.5 7.5 0 0 1 .9-1.7l-.8-2L6 5l2 .8a7.5 7.5 0 0 1 1.7-.9l.6-2.1Z" /><circle cx="12" cy="12.5" r="3" /></>}
-    {kind === 'notifications' && <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z" /><path d="M10 21h4" /></>}
-  </svg>
-}
-
-// Solar Add Linear by 480 Design, CC BY 4.0: https://www.powerlibs.com/icons/solar/add-linear
-function AddIcon() {
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12h16M12.0204 4v16" /></svg>
-}
 
 function sortNewest(tasks: Task[]) {
   return [...tasks].sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id))
@@ -199,18 +194,18 @@ export default function TasksPage() {
       {(['all', 'active', 'completed'] as const).map(item => <button key={item} type="button" aria-label={viewLabels[item]} aria-current={view === item ? 'page' : undefined} className={view === item ? 'is-current' : ''} onClick={() => setView(item)}>{viewLabels[item]}</button>)}
     </nav>
     <div className="tasks-layout-toggle" role="group" aria-label="Вид задач">
-      <button type="button" className={layout === 'list' ? 'is-current' : ''} aria-label="Показать списком" aria-pressed={layout === 'list'} title="Список" onClick={() => setLayout('list')}><MenuIcon kind="list" /></button>
-      <button type="button" className={layout === 'grid' ? 'is-current' : ''} aria-label="Показать плиткой" aria-pressed={layout === 'grid'} title="Плитка" onClick={() => setLayout('grid')}><MenuIcon kind="grid" /></button>
+      <button type="button" className={layout === 'list' ? 'is-current' : ''} aria-label="Показать списком" aria-pressed={layout === 'list'} title="Список" onClick={() => setLayout('list')}><ListUnorderedIcon size={16} aria-hidden="true" /></button>
+      <button type="button" className={layout === 'grid' ? 'is-current' : ''} aria-label="Показать плиткой" aria-pressed={layout === 'grid'} title="Плитка" onClick={() => setLayout('grid')}><Grid2x2Icon size={16} aria-hidden="true" /></button>
     </div>
   </div>
   const headerTools = (mobile: boolean) => <div className="tasks-header-tools">
-    <button type="button" className={`tasks-icon-button ${searchOpen ? 'is-current' : ''}`} aria-label="Поиск задач" aria-controls="task-search" aria-expanded={searchOpen} title="Поиск задач" onClick={event => toggleSearch(event.currentTarget)}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5" /><path d="m16 16 5 5" /></svg></button>
-    <button type="button" className="tasks-icon-button" ref={mobile ? mobileMenuTriggerRef : undefined} aria-label={mobile ? (mobileMenuOpen ? 'Закрыть меню' : 'Открыть меню') : (sidebarCollapsed ? 'Развернуть боковую панель' : 'Свернуть боковую панель')} aria-controls="tasks-sidebar" aria-expanded={mobile ? mobileMenuOpen : !sidebarCollapsed} title={mobile ? 'Меню' : 'Боковая панель'} onClick={() => mobile ? setMobileMenuOpen(open => !open) : setSidebarCollapsed(collapsed => !collapsed)}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" /><path d="M12 3v18" /></svg></button>
+    <button type="button" className={`tasks-icon-button ${searchOpen ? 'is-current' : ''}`} aria-label="Поиск задач" aria-controls="task-search" aria-expanded={searchOpen} title="Поиск задач" onClick={event => toggleSearch(event.currentTarget)}><MagnifierIcon size={16} aria-hidden="true" /></button>
+    <button type="button" className="tasks-icon-button" ref={mobile ? mobileMenuTriggerRef : undefined} aria-label={mobile ? (mobileMenuOpen ? 'Закрыть меню' : 'Открыть меню') : (sidebarCollapsed ? 'Развернуть боковую панель' : 'Свернуть боковую панель')} aria-controls="tasks-sidebar" aria-expanded={mobile ? mobileMenuOpen : !sidebarCollapsed} title={mobile ? 'Меню' : 'Боковая панель'} onClick={() => mobile ? setMobileMenuOpen(open => !open) : setSidebarCollapsed(collapsed => !collapsed)}><PanelLeftIcon size={16} aria-hidden="true" /></button>
   </div>
   const card = (task: Task) => <article className={`task-card ${task.completed ? 'task-card--done' : ''}`} key={task.id}>
-    <div className="task-card__info"><span className="task-card__status" aria-hidden="true">{task.completed ? '✓' : ''}</span><div className="task-card__copy"><h3>{task.title}</h3>{task.description && <p>{task.description}</p>}<small>Создано {createdLabel(task.createdAt)}</small></div></div>
+    <div className="task-card__info"><span className="task-card__status" aria-hidden="true">{task.completed && <CheckIcon size={14} />}</span><div className="task-card__copy"><h3>{task.title}</h3>{task.description && <p>{task.description}</p>}<small>Создано {createdLabel(task.createdAt)}</small></div></div>
     <div className="task-card__actions">
-      <button type="button" className="action action--primary" onClick={() => void changeStatus(task)} disabled={Boolean(busy)}>{busy === task.id ? 'Сохраняем…' : task.completed ? '↶ Вернуть в активные' : '✓ Завершить'}</button>
+      <button type="button" className="action action--primary" onClick={() => void changeStatus(task)} disabled={Boolean(busy)}>{busy === task.id ? 'Сохраняем…' : task.completed ? <><UndoLeftIcon size={16} aria-hidden="true" />Вернуть в активные</> : <><CheckIcon size={16} aria-hidden="true" />Завершить</>}</button>
       <button type="button" className="action" onClick={() => setFormMode({ kind: 'edit', task })} disabled={Boolean(busy)}>Изменить</button>
       <button type="button" className="action action--danger" onClick={() => { setDeleteError(''); setDeleting(task) }} disabled={Boolean(busy)}>Удалить</button>
     </div>
@@ -225,11 +220,11 @@ export default function TasksPage() {
     <aside id="tasks-sidebar" className={`tasks-sidebar ${mobileMenuOpen ? 'tasks-sidebar--open' : ''}`}>
       <div className="tasks-sidebar__header"><Brand />{headerTools(false)}</div>
       <nav className="tasks-sidebar__nav" aria-label="Меню">
-        <button type="button" aria-label="Все задачи" aria-current={view === 'all' ? 'page' : undefined} className={view === 'all' ? 'is-current' : ''} onClick={() => { setView('all'); setMobileMenuOpen(false) }}><MenuIcon kind="list" /><span className="nav-label">Все задачи</span></button>
-        <span className="tasks-sidebar__item"><MenuIcon kind="projects" /><span className="nav-label">Проекты</span></span>
-        <span className="tasks-sidebar__item"><MenuIcon kind="goals" /><span className="nav-label">Цели</span></span>
-        <span className="tasks-sidebar__item"><MenuIcon kind="notifications" /><span className="nav-label">Уведомления</span></span>
-        <span className="tasks-sidebar__item"><MenuIcon kind="settings" /><span className="nav-label">Настройки</span></span>
+        <button type="button" aria-label="Все задачи" aria-current={view === 'all' ? 'page' : undefined} className={view === 'all' ? 'is-current' : ''} onClick={() => { setView('all'); setMobileMenuOpen(false) }}><ListUnorderedIcon className="tasks-sidebar__icon" size={16} aria-hidden="true" /><span className="nav-label">Все задачи</span></button>
+        <span className="tasks-sidebar__item"><FolderIcon className="tasks-sidebar__icon" size={16} aria-hidden="true" /><span className="nav-label">Проекты</span></span>
+        <span className="tasks-sidebar__item"><TargetIcon className="tasks-sidebar__icon" size={16} aria-hidden="true" /><span className="nav-label">Цели</span></span>
+        <span className="tasks-sidebar__item"><BellIcon className="tasks-sidebar__icon" size={16} aria-hidden="true" /><span className="nav-label">Уведомления</span></span>
+        <span className="tasks-sidebar__item"><SettingsIcon className="tasks-sidebar__icon" size={16} aria-hidden="true" /><span className="nav-label">Настройки</span></span>
       </nav>
       <div className="tasks-sidebar__profile"><span className="profile-avatar">{user?.email?.slice(0, 1).toUpperCase() ?? '?'}</span><div><strong>{user?.email}</strong><button type="button" onClick={() => void signOut()} disabled={busy === 'signout'}>{busy === 'signout' ? 'Выходим…' : 'Выйти'}</button></div></div>
     </aside>
@@ -238,7 +233,7 @@ export default function TasksPage() {
       <main className="tasks-main">
         {searchOpen && <div id="task-search" className="task-search"><label htmlFor="task-search-input">Поиск задач</label><div className="task-search__row"><input ref={searchInputRef} id="task-search-input" type="search" value={searchQuery} onChange={event => setSearchQuery(event.target.value)} onKeyDown={event => { if (event.key === 'Escape') closeSearch() }} placeholder="Название или описание" /><button type="button" onClick={closeSearch} aria-label="Закрыть поиск">Закрыть</button></div></div>}
         <p className="tasks-breadcrumb"><span>Главная</span><span aria-hidden="true">/</span><span aria-current="page">Все задачи</span></p>
-        <div className="tasks-heading"><div><h1>Список всех задач</h1><p>Планируйте дела и следите за их выполнением.</p></div><button className="new-task" type="button" onClick={() => setFormMode({ kind: 'create' })} disabled={loadState !== 'ready' || Boolean(busy)}><AddIcon />Новая задача</button></div>
+        <div className="tasks-heading"><div><h1>Список всех задач</h1><p>Планируйте дела и следите за их выполнением.</p></div><button className="new-task" type="button" onClick={() => setFormMode({ kind: 'create' })} disabled={loadState !== 'ready' || Boolean(busy)}><AddIcon size={16} aria-hidden="true" />Новая задача</button></div>
         {navigation()}
         {message && <div className={`task-notice ${messageIsError ? 'task-notice--error' : ''}`} role={messageIsError ? 'alert' : 'status'}>{message}</div>}
         {query && loadState === 'ready' && <p className="task-search__count" role="status">Найдено задач: {matchingTasks.length}</p>}

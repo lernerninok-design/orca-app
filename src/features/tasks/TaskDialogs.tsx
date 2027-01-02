@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { CloseIcon } from '@solar-icons/react/linear/close'
 import type { Task } from './tasksApi.ts'
 
 function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
@@ -30,7 +31,7 @@ function Modal({ title, onClose, children }: { title: string; onClose: () => voi
       first.focus()
     }
   }}>
-    <div className="task-dialog__header"><h2>{title}</h2><button className="task-dialog__close" type="button" onClick={onClose} aria-label="Закрыть окно">×</button></div>
+    <div className="task-dialog__header"><h2>{title}</h2><button className="task-dialog__close" type="button" onClick={onClose} aria-label="Закрыть окно"><CloseIcon size={16} aria-hidden="true" /></button></div>
     {children}
   </dialog>
 }

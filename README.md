@@ -41,4 +41,4 @@ The owner reviews and merges the PR after checks pass. The existing `.github/wor
 
 ## Icon credit
 
-The “New task” button uses [Solar Add Linear](https://www.powerlibs.com/icons/solar/add-linear) by 480 Design, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It is displayed at 16 px.
+The task interface uses [Solar Icons Linear](https://solar-icons.dev/ru/icons?view=grouped&style=linear) by [480 Design](https://www.figma.com/community/file/1166831539721848736/solar-icons-set), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The icons are provided through the official `@solar-icons/react` package.
