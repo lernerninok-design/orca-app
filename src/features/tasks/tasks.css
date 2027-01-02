@@ -38,13 +38,16 @@
 .new-task { flex: none; min-width: 180px; min-height: 47px; margin-top: 9px; padding: 0 16px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 12px; background: var(--accent); color: #fff; font-size: 15px; font-weight: 600; }
 .new-task svg { width: 16px; height: 16px; flex: none; }
 .new-task:hover { background: #a18bff; }
-.tasks-filters { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 51px; margin-top: 34px; padding: 5px 9px; border-radius: 11px; background: var(--filter); }
-.tasks-filters__views, .tasks-layout-toggle { display: flex; align-items: center; gap: 4px; }
-.tasks-filters button { min-height: 40px; padding: 0 16px; border: 0; border-radius: 8px; background: transparent; color: #fff; font-size: 15px; font-weight: 500; white-space: nowrap; }
-.tasks-filters button.is-current { background: #3d354e; color: #fff; font-weight: 600; }
-.tasks-filters button:hover:not(.is-current) { background: #42394f; }
-.tasks-layout-toggle { margin-left: auto; }
-.tasks-layout-toggle button { width: 40px; padding: 0; display: grid; place-items: center; }
+.tasks-filters { display: flex; align-items: stretch; justify-content: space-between; gap: 16px; min-height: 51px; margin-top: 34px; border-bottom: 1px solid #44424b; }
+.tasks-filters__views { display: flex; align-items: stretch; gap: 24px; min-width: 0; }
+.tasks-filters button { min-height: 48px; border: 0; background: transparent; color: #a9a7b0; font-size: 15px; font-weight: 500; white-space: nowrap; }
+.tasks-filters__views button { margin-bottom: -1px; padding: 0 4px; border-bottom: 2px solid transparent; }
+.tasks-filters__views button.is-current { border-bottom-color: var(--accent); color: #fff; font-weight: 600; }
+.tasks-filters__views button:hover:not(.is-current) { color: #fff; }
+.tasks-layout-toggle { display: flex; align-items: center; gap: 4px; margin-left: auto; flex: none; }
+.tasks-layout-toggle button { width: 40px; min-height: 40px; padding: 0; border-radius: 8px; display: grid; place-items: center; }
+.tasks-layout-toggle button.is-current { background: #302a47; color: #fff; }
+.tasks-layout-toggle button:hover:not(.is-current) { background: #393246; color: #fff; }
 .tasks-layout-toggle svg { width: 16px; height: 16px; }
 .task-sections { display: grid; gap: 38px; margin-top: 29px; }
 .task-section__heading { display: flex; align-items: center; gap: 13px; margin-bottom: 18px; }
@@ -131,10 +134,10 @@
   .tasks-heading h1 { font-size: 30px; margin-bottom: 8px; }
   .tasks-heading p { font-size: 13px; }
   .new-task { width: 100%; margin-top: 24px; font-size: 15px; min-height: 48px; }
-  .tasks-filters { flex-wrap: wrap; margin-top: 16px; padding: 5px; gap: 3px; }
-  .tasks-filters__views { width: 100%; justify-content: space-between; overflow-x: auto; scrollbar-width: none; }
+  .tasks-filters { flex-wrap: wrap; margin-top: 16px; gap: 3px; border-bottom: 0; }
+  .tasks-filters__views { width: 100%; gap: 16px; overflow-x: auto; border-bottom: 1px solid #44424b; scrollbar-width: none; }
   .tasks-filters__views::-webkit-scrollbar { display: none; }
-  .tasks-filters__views button { flex: 1 0 auto; padding: 0 3px; font-size: 15px; }
+  .tasks-filters__views button { flex: 0 0 auto; padding: 0 4px; }
   .tasks-layout-toggle { margin-left: auto; }
   .tasks-layout-toggle button { width: 40px; }
   .task-sections { gap: 36px; margin-top: 31px; }
