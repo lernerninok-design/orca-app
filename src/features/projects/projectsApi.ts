@@ -23,6 +23,12 @@ export async function listProjects(): Promise<Project[]> {
   if (error) throw error
   return ((data ?? []) as Row[]).map(toProject)
 }
+export async function getProject(id: string): Promise<Project> {
+  const { data, error } = await supabase.from('projects').select(columns).eq('id', id).maybeSingle()
+  if (error) throw error
+  if (!data) throw new ProjectNotFoundError()
+  return toProject(data as Row)
+}
 export async function createProject(title: string, description: string, deadline: string | null): Promise<Project> {
   const { data, error } = await supabase.from('projects').insert({ title, description: description || null, deadline }).select(columns).single()
   if (error) throw error
@@ -68,4 +74,10 @@ export async function readSharedProject(token: string): Promise<Project | null> 
   if (error) throw error
   const row = (data as Row[] | null)?.[0]
   return row ? toProject(row) : null
+}
+export type SharedTask = { id: string; title: string; description: string; completed: boolean; createdAt: string }
+export async function readSharedProjectTasks(token: string): Promise<SharedTask[]> {
+  const { data, error } = await supabase.rpc('read_shared_project_tasks', { share_token: token })
+  if (error) throw error
+  return ((data ?? []) as Array<{ id: string; title: string; description: string | null; completed: boolean; created_at: string }>).map(row => ({ id: row.id, title: row.title, description: row.description ?? '', completed: row.completed, createdAt: row.created_at }))
 }

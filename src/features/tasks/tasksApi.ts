@@ -5,6 +5,7 @@ export type Task = {
   title: string
   description: string
   completed: boolean
+  projectId: string | null
   createdAt: string
 }
 
@@ -13,10 +14,11 @@ type TaskRow = {
   title: string
   description: string | null
   completed: boolean
+  project_id: string | null
   created_at: string
 }
 
-const columns = 'id,title,description,completed,created_at'
+const columns = 'id,title,description,completed,project_id,created_at'
 
 function toTask(row: TaskRow): Task {
   return {
@@ -24,6 +26,7 @@ function toTask(row: TaskRow): Task {
     title: row.title,
     description: row.description ?? '',
     completed: row.completed,
+    projectId: row.project_id,
     createdAt: row.created_at,
   }
 }
@@ -44,16 +47,17 @@ export function taskErrorText(error: unknown, fallback: string): string {
   return fallback
 }
 
-export async function listTasks(): Promise<Task[]> {
-  const { data, error } = await supabase.from('tasks').select(columns)
-    .order('created_at', { ascending: false }).order('id', { ascending: false })
+export async function listTasks(projectId?: string): Promise<Task[]> {
+  let query = supabase.from('tasks').select(columns)
+  if (projectId) query = query.eq('project_id', projectId)
+  const { data, error } = await query.order('created_at', { ascending: false }).order('id', { ascending: false })
   if (error) throw error
   return ((data ?? []) as TaskRow[]).map(toTask)
 }
 
-export async function createTask(title: string, description: string): Promise<Task> {
+export async function createTask(title: string, description: string, projectId?: string): Promise<Task> {
   const { data, error } = await supabase.from('tasks')
-    .insert({ title, description: description || null }).select(columns).single()
+    .insert({ title, description: description || null, ...(projectId ? { project_id: projectId } : {}) }).select(columns).single()
   if (error) throw error
   return toTask(data as TaskRow)
 }

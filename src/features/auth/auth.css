@@ -27,7 +27,7 @@
 .auth-form__link a:hover, .auth-bottom a:hover { text-decoration: underline; }
 .button { display: inline-flex; justify-content: center; align-items: center; text-decoration: none; min-height: 50px; padding: 0 20px; border-radius: 12px; font-size: 15px; font-weight: 800; border: 1px solid transparent; }
 .button:disabled { opacity: .55; cursor: wait; }
-.button--primary { color: #130d21; background: var(--accent); }
+.button--primary { color: #fff; background: var(--accent); }
 .button--primary:hover:not(:disabled) { background: #a18bff; }
 .button--secondary { color: var(--accent-text); background: #3a334a; border-color: #715c91; }
 .auth-card > .button { margin-top: 27px; width: 100%; }

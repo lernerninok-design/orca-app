@@ -15,6 +15,7 @@ import Brand from '../../shared/Brand.tsx'
 import { routePaths } from '../../shared/routePaths.ts'
 import { supabase } from '../../shared/supabase.ts'
 import { useAuth } from '../auth/authContext.ts'
+import type { Project } from '../projects/projectsApi.ts'
 import { DeleteDialog, TaskFormDialog } from './TaskDialogs.tsx'
 import { createTask, editTask, listTasks, removeTask, setTaskCompleted, taskErrorText, type Task } from './tasksApi.ts'
 import './tasks.css'
@@ -42,8 +43,9 @@ function createdLabel(value: string) {
   return new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(date)
 }
 
-export default function TasksPage() {
+export default function TasksPage({ project }: { project?: Project }) {
   const navigate = useNavigate()
+  const projectId = project?.id
   const { user } = useAuth()
   const [tasks, setTasks] = useState<Task[]>([])
   const [loadState, setLoadState] = useState<LoadState>('loading')
@@ -69,7 +71,7 @@ export default function TasksPage() {
     const request = ++loadRequest.current
     setLoadState('loading')
     try {
-      const rows = await listTasks()
+      const rows = await listTasks(projectId)
       if (request !== loadRequest.current) return
       setTasks(rows)
       setLoadState('ready')
@@ -78,7 +80,7 @@ export default function TasksPage() {
       setTasks([])
       setLoadState('error')
     }
-  }, [])
+  }, [projectId])
 
   useEffect(() => {
     const timer = window.setTimeout(() => { void load() }, 0)
@@ -157,7 +159,7 @@ export default function TasksPage() {
     try {
       const saved = mode.kind === 'edit'
         ? await editTask(mode.task.id, title, description)
-        : await createTask(title, description)
+        : await createTask(title, description, projectId)
       setTasks(current => sortNewest(mode.kind === 'edit'
         ? current.map(task => task.id === saved.id ? saved : task)
         : [saved, ...current]))
@@ -190,7 +192,7 @@ export default function TasksPage() {
   }
 
   const navigation = () => <div className="tasks-filters">
-    <nav className="tasks-filters__views" aria-label="Фильтр задач">
+    <nav className="tasks-filters__views" aria-label={project ? 'Фильтр задач проекта' : 'Фильтр задач'}>
       {(['all', 'active', 'completed'] as const).map(item => <button key={item} type="button" aria-label={viewLabels[item]} aria-current={view === item ? 'page' : undefined} className={view === item ? 'is-current' : ''} onClick={() => setView(item)}>{viewLabels[item]}</button>)}
     </nav>
     <div className="tasks-layout-toggle" role="group" aria-label="Вид задач">
@@ -220,8 +222,8 @@ export default function TasksPage() {
     <aside id="tasks-sidebar" className={`tasks-sidebar ${mobileMenuOpen ? 'tasks-sidebar--open' : ''}`}>
       <div className="tasks-sidebar__header"><Brand />{headerTools(false)}</div>
       <nav className="tasks-sidebar__nav" aria-label="Меню">
-        <button type="button" aria-label="Все задачи" aria-current={view === 'all' ? 'page' : undefined} className={view === 'all' ? 'is-current' : ''} onClick={() => { setView('all'); setMobileMenuOpen(false) }}><ListUnorderedIcon className="tasks-sidebar__icon" size={16} aria-hidden="true" /><span className="nav-label">Все задачи</span></button>
-        <button type="button" onClick={() => navigate(routePaths.projects)}><FolderIcon className="tasks-sidebar__icon" size={16} aria-hidden="true" /><span className="nav-label">Проекты</span></button>
+        <button type="button" aria-label="Все задачи" aria-current={!project && view === 'all' ? 'page' : undefined} className={!project && view === 'all' ? 'is-current' : ''} onClick={() => { if (project) navigate(routePaths.tasks); else { setView('all'); setMobileMenuOpen(false) } }}><ListUnorderedIcon className="tasks-sidebar__icon" size={16} aria-hidden="true" /><span className="nav-label">Все задачи</span></button>
+        <button type="button" className={project ? 'is-current' : ''} aria-current={project ? 'page' : undefined} onClick={() => navigate(routePaths.projects)}><FolderIcon className="tasks-sidebar__icon" size={16} aria-hidden="true" /><span className="nav-label">Проекты</span></button>
         <span className="tasks-sidebar__item"><TargetIcon className="tasks-sidebar__icon" size={16} aria-hidden="true" /><span className="nav-label">Цели</span></span>
         <span className="tasks-sidebar__item"><BellIcon className="tasks-sidebar__icon" size={16} aria-hidden="true" /><span className="nav-label">Уведомления</span></span>
         <span className="tasks-sidebar__item"><SettingsIcon className="tasks-sidebar__icon" size={16} aria-hidden="true" /><span className="nav-label">Настройки</span></span>
@@ -231,9 +233,9 @@ export default function TasksPage() {
     <div className="tasks-body">
       <header className="tasks-mobile-header"><Brand compact />{headerTools(true)}</header>
       <main className="tasks-main">
-        {searchOpen && <div id="task-search" className="task-search"><label htmlFor="task-search-input">Поиск задач</label><div className="task-search__row"><input ref={searchInputRef} id="task-search-input" type="search" value={searchQuery} onChange={event => setSearchQuery(event.target.value)} onKeyDown={event => { if (event.key === 'Escape') closeSearch() }} placeholder="Название или описание" /><button type="button" onClick={closeSearch} aria-label="Закрыть поиск">Закрыть</button></div></div>}
-        <p className="tasks-breadcrumb"><span>Главная</span><span aria-hidden="true">/</span><span aria-current="page">Все задачи</span></p>
-        <div className="tasks-heading"><div><h1>Список всех задач</h1><p>Планируйте дела и следите за их выполнением</p></div><button className="new-task" type="button" onClick={() => setFormMode({ kind: 'create' })} disabled={loadState !== 'ready' || Boolean(busy)}><AddIcon size={16} aria-hidden="true" />Новая задача</button></div>
+        {searchOpen && <div id="task-search" className="task-search"><label htmlFor="task-search-input">{project ? 'Поиск задач проекта' : 'Поиск задач'}</label><div className="task-search__row"><input ref={searchInputRef} id="task-search-input" type="search" value={searchQuery} onChange={event => setSearchQuery(event.target.value)} onKeyDown={event => { if (event.key === 'Escape') closeSearch() }} placeholder="Название или описание" /><button type="button" onClick={closeSearch} aria-label="Закрыть поиск">Закрыть</button></div></div>}
+        <p className="tasks-breadcrumb"><span>Главная</span><span aria-hidden="true">/</span>{project ? <><button type="button" onClick={() => navigate(routePaths.projects)}>Проекты</button><span aria-hidden="true">/</span><span aria-current="page">{project.title}</span></> : <span aria-current="page">Все задачи</span>}</p>
+        <div className="tasks-heading"><div><h1>{project ? project.title : 'Список всех задач'}</h1><p>{project ? project.description || 'Управляйте задачами проекта' : 'Планируйте дела и следите за их выполнением'}</p></div><button className="new-task" type="button" onClick={() => setFormMode({ kind: 'create' })} disabled={loadState !== 'ready' || Boolean(busy)}><AddIcon size={16} aria-hidden="true" />Новая задача</button></div>
         {navigation()}
         {message && <div className={`task-notice ${messageIsError ? 'task-notice--error' : ''}`} role={messageIsError ? 'alert' : 'status'}>{message}</div>}
         {query && loadState === 'ready' && <p className="task-search__count" role="status">Найдено задач: {matchingTasks.length}</p>}
